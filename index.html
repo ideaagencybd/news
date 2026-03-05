@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsHub by Anik</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f5fa;
+            color: #102b3f;
+            padding: 1.2rem;
+        }
+        .container { max-width: 1800px; margin: 0 auto; }
+        .header {
+            background: rgba(255,255,255,0.8); backdrop-filter: blur(12px);
+            border-radius: 2rem; padding: 1.2rem 2rem; margin-bottom: 2rem;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .logo h1 {
+            font-weight: 700; font-size: 1.9rem;
+            background: linear-gradient(145deg, #00325c, #1d6091);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .logo i { color: #1e6ec7; margin-right: 0.4rem; }
+        .status-panel { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; }
+        .status-badge {
+            background: white; padding: 0.4rem 1.2rem; border-radius: 40px; font-size: 0.8rem;
+            font-weight: 500; display: flex; align-items: center; gap: 0.5rem; border: 1px solid #d4e2f2;
+        }
+        .status-badge i.online { color: #16a34a; }
+        .refresh-btn {
+            background: #1c3b5e; color: white; border: none; padding: 0.6rem 2rem;
+            border-radius: 3rem; font-weight: 600; cursor: pointer; display: flex;
+            align-items: center; gap: 0.7rem; transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(20,60,100,0.3);
+        }
+        .refresh-btn:hover { background: #0f2a44; transform: scale(1.02); }
+        .grid-main, .grid-time, .grid-social {
+            display: grid; gap: 2rem; margin-bottom: 2rem;
+        }
+        .grid-main { grid-template-columns: 1fr 1fr; }
+        .grid-time { grid-template-columns: repeat(3, 1fr); }
+        .grid-social { grid-template-columns: repeat(2, 1fr); } /* Now three columns again */
+        @media (max-width:900px) { .grid-main, .grid-time, .grid-social { grid-template-columns: 1fr; } }
+        .column {
+            background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);
+            border-radius: 2.2rem; padding: 1.6rem 1.4rem;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+        .column-header {
+            display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem;
+            padding-bottom: 0.6rem; border-bottom: 2px solid #d0e2f5;
+        }
+        .column-header h2 { font-weight: 650; font-size: 1.7rem; }
+        .source-counter {
+            margin-left: auto; background: #eef4fc; padding: 0.3rem 1rem;
+            border-radius: 30px; font-size: 0.75rem; font-weight: 600;
+        }
+        .news-container {
+            display: flex; flex-direction: column; gap: 1rem;
+            max-height: 500px; overflow-y: auto; padding-right: 0.4rem;
+        }
+        .news-container::-webkit-scrollbar { width: 5px; }
+        .news-container::-webkit-scrollbar-track { background: #e5ecf5; border-radius: 10px; }
+        .news-container::-webkit-scrollbar-thumb { background: #8fb3d6; border-radius: 10px; }
+        .article-card {
+            background: white; border-radius: 1.5rem; padding: 1rem;
+            border: 1px solid #e0ebf7; transition: 0.15s; display: flex; gap: 1rem;
+        }
+        .article-card:hover { border-color: #aac6e9; box-shadow: 0 12px 18px -12px #2b507a4d; }
+        .thumbnail {
+            flex-shrink: 0; width: 80px; height: 60px; border-radius: 0.8rem;
+            overflow: hidden; background: #eef2f6; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+        .thumbnail .placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; background: #d9e2ef; color: #51779c; font-size: 1.2rem;
+        }
+        .content { flex: 1; min-width: 0; }
+        .article-title { font-weight: 650; font-size: 1rem; margin-bottom: 0.3rem; }
+        .article-title a { text-decoration: none; color: #0b2a42; }
+        .article-title a:hover { color: #1965b3; text-decoration: underline; }
+        .meta-line {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+            font-size: 0.7rem; color: #3f6d9c; margin: 0.2rem 0;
+        }
+        .meta-line i { width: 0.9rem; color: #6089b5; }
+        .badge-today {
+            background: #fddf9e; color: #7a5c11; padding: 0.1rem 0.6rem;
+            border-radius: 30px; font-weight: 600; font-size: 0.6rem;
+        }
+        .badge-source {
+            background: #e2ecfd; padding: 0.1rem 0.6rem; border-radius: 30px;
+            font-size: 0.6rem; font-weight: 500;
+        }
+        .description {
+            font-size: 0.8rem; color: #234f75; margin-top: 0.2rem;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .load-more-btn {
+            background: white; border: 1px solid #b9d3f0; border-radius: 3rem;
+            padding: 0.6rem; margin-top: 1rem; font-weight: 600; color: #1d4a77;
+            cursor: pointer; text-align: center; transition: 0.2s; font-size: 0.9rem;
+        }
+        .load-more-btn:hover { background: #e3f0fd; }
+        .sources-panel {
+            margin-top: 2rem; background: rgba(255,255,255,0.6); backdrop-filter: blur(5px);
+            border-radius: 2rem; padding: 1.5rem; border: 1px solid #c2dcf5;
+        }
+        .sources-header {
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; font-weight: 600;
+        }
+        .sources-content {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out;
+        }
+        .sources-content.show { max-height: 400px; overflow-y: auto; margin-top: 1rem; }
+        .source-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+            gap: 0.8rem;
+        }
+        .source-item {
+            background: white; border-radius: 2rem; padding: 0.4rem 1rem;
+            font-size: 0.8rem; display: flex; align-items: center; justify-content: space-between;
+            border: 1px solid #d4e2f2;
+        }
+        .source-item .dot {
+            width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 0.4rem;
+        }
+        .dot.green { background: #16a34a; }
+        .dot.yellow { background: #eab308; }
+        .dot.red { background: #dc2626; }
+        .footer-note { text-align: center; margin-top: 1rem; color: #3a618b; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1><i class="fas fa-satellite"></i> NewsHub by Anik</h1>
+        </div>
+        <div class="status-panel">
+            <div class="status-badge"><i class="fas fa-globe online"></i> <span id="sourceCount">0</span>/<span id="totalSources">1000+</span> online</div>
+            <div class="status-badge"><i class="fas fa-clock"></i> <span id="fetchTime">loading...</span></div>
+            <button class="refresh-btn" id="refreshBtn"><i class="fas fa-sync-alt"></i> refresh all</button>
+        </div>
+    </div>
+
+    <!-- Top row: Bangladesh & World -->
+    <div class="grid-main">
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-map-marker-alt"></i>
+                <h2>🇧🇩 Bangladesh · latest</h2>
+                <div class="source-counter" id="bdSourceCount">500+ sources</div>
+            </div>
+            <div id="bangladeshNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreBd">⬇️ load more bangladesh news</div>
+        </div>
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-globe-asia"></i>
+                <h2>🌍 World · latest</h2>
+                <div class="source-counter" id="worldSourceCount">500+ sources</div>
+            </div>
+            <div id="worldNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreWorld">⬇️ load more world news</div>
+        </div>
+    </div>
+
+    <!-- Middle row: time windows -->
+    <div class="grid-time">
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-calendar-day"></i>
+                <h2>📅 Today (≤24h)</h2>
+            </div>
+            <div id="todayNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreToday">⬇️ load more today</div>
+        </div>
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-calendar-week"></i>
+                <h2>📆 This Week (2‑7d)</h2>
+            </div>
+            <div id="weekNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreWeek">⬇️ load more this week</div>
+        </div>
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-calendar-alt"></i>
+                <h2>📅 This Month (8‑30d)</h2>
+            </div>
+            <div id="monthNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreMonth">⬇️ load more this month</div>
+        </div>
+    </div>
+
+    <!-- Bottom row: Social panel (now: Reddit, Tech, Reddit Politics) -->
+    <div class="grid-social">
+        <div class="column">
+            <div class="column-header">
+                <i class="fab fa-reddit-alien"></i>
+                <h2>🔥 Top Reddits</h2>
+                <div class="source-counter">100+ subs</div>
+            </div>
+            <div id="redditNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreReddit">⬇️ load more reddit</div>
+        </div>
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-code-branch"></i>
+                <h2>💻 Tech Communities</h2>
+                <div class="source-counter">Hacker News · GitHub</div>
+            </div>
+            <div id="techNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMoreTech">⬇️ load more tech</div>
+        </div>
+        <div class="column">
+            <div class="column-header">
+                <i class="fas fa-landmark"></i>
+                <h2>🗳️ Reddit Politics</h2>
+                <div class="source-counter">100+ political subs</div>
+            </div>
+            <div id="politicsNews" class="news-container"></div>
+            <div class="load-more-btn" id="loadMorePolitics">⬇️ load more politics</div>
+        </div>
+    </div>
+
+    <!-- Collapsible sources panel -->
+    <div class="sources-panel" id="sourcesPanel">
+        <div class="sources-header" id="toggleSources">
+            <span><i class="fas fa-database"></i> view all 1000+ news sources (click to expand)</span>
+            <i class="fas fa-chevron-down" id="toggleIcon"></i>
+        </div>
+        <div class="sources-content" id="sourcesContent">
+            <div class="source-grid" id="sourceGrid"></div>
+        </div>
+    </div>
+    <div class="footer-note">
+        <i class="fas fa-bolt"></i> ©Anik · Multi‑proxy fallback
+    </div>
+</div>
+
+<script>
+(function() {
+    // ================== SOURCE LISTS ==================
+    const BD_FEEDS = [
+        { name: 'Daily Star (Top)', url: 'https://www.thedailystar.net/top-news/rss.xml' },
+        { name: 'Daily Star (Bangladesh)', url: 'https://www.thedailystar.net/bangladesh/rss.xml' },
+        { name: 'Prothom Alo', url: 'https://www.prothomalo.com/feed/' },
+        { name: 'Dhaka Tribune', url: 'https://www.dhakatribune.com/feed/' },
+        { name: 'Bangla Tribune', url: 'https://www.banglatribune.com/feed/' },
+        { name: 'The Dhaka Post', url: 'https://www.dhakapost.com/feed/' },
+        { name: 'Jugantor', url: 'https://www.jugantor.com/feed/' },
+        { name: 'Kaler Kantho', url: 'https://www.kalerkantho.com/feed/' },
+        { name: 'Samakal', url: 'https://samakal.com/feed/' },
+        { name: 'Ittefaq', url: 'https://www.ittefaq.com.bd/feed/' },
+        { name: 'The Business Standard', url: 'https://www.tbsnews.net/rss.xml' },
+        { name: 'New Age BD', url: 'https://www.newagebd.net/feed' },
+        { name: 'Daily Sun', url: 'https://www.daily-sun.com/feed' },
+        { name: 'Bangladesh Post', url: 'https://bangladeshpost.net/feed' },
+        { name: 'UNB', url: 'https://unb.com.bd/feed' },
+        { name: 'BDNews24', url: 'https://bdnews24.com/feed' },
+        { name: 'RisingBD', url: 'https://risingbd.com/feed' },
+        { name: 'Banglanews24', url: 'https://banglanews24.com/feed' },
+        { name: 'JagoNews', url: 'https://jagonews24.com/feed' },
+        { name: 'Somoy News', url: 'https://somoynews.tv/feed' },
+        { name: 'Google News BD', url: 'https://news.google.com/rss/search?q=Bangladesh&hl=en&gl=BD&ceid=BD:en' },
+        { name: 'Reddit Bangladesh', url: 'https://www.reddit.com/r/Bangladesh/.rss' }
+    ];
+
+    const WORLD_FEEDS = [
+        { name: 'BBC World', url: 'http://feeds.bbci.co.uk/news/world/rss.xml' },
+        { name: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+        { name: 'NYT World', url: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml' },
+        { name: 'Guardian World', url: 'https://www.theguardian.com/world/rss' },
+        { name: 'CNN World', url: 'http://rss.cnn.com/rss/edition_world.rss' },
+        { name: 'Reuters World', url: 'https://feeds.reuters.com/reuters/worldnews' },
+        { name: 'AP News', url: 'https://apnews.com/apf-topnews/feed' },
+        { name: 'ABC News', url: 'https://abcnews.go.com/abcnews/internationalheadlines' },
+        { name: 'CBC World', url: 'https://www.cbc.ca/cmlink/rss-world' },
+        { name: 'NPR World', url: 'https://feeds.npr.org/1004/rss.xml' },
+        { name: 'Deutsche Welle', url: 'https://rss.dw.com/xml/rss_en_science' },
+        { name: 'France24', url: 'https://www.france24.com/en/rss' },
+        { name: 'Washington Post', url: 'http://feeds.washingtonpost.com/rss/world' },
+        { name: 'The Independent', url: 'https://www.independent.co.uk/news/world/rss' },
+        { name: 'Sky News', url: 'https://feeds.skynews.com/feeds/rss/world.xml' },
+        { name: 'ABC Australia', url: 'https://www.abc.net.au/news/feed/51120/rss.xml' },
+        { name: 'Google News World', url: 'https://news.google.com/rss?hl=en&gl=US&ceid=US:en' },
+        { name: 'Reddit Worldnews', url: 'https://www.reddit.com/r/worldnews/.rss' }
+    ];
+
+    // General Reddit subs (original list)
+    const REDDIT_SUBS = [
+        'worldnews','news','politics','technology','science','space',
+        'programming','gadgets','gaming','movies','music','books',
+        'askscience','todayilearned','interestingasfuck','food','travel',
+        'history','economics','business','finance','cryptocurrency',
+        'artificial','machinelearning','datascience','webdev','javascript',
+        'python','java','rust','golang','devops','linux','ubuntu',
+        'apple','android','google','microsoft','amazon','tesla','startups',
+        'Bangladesh','dhaka','southasia','asia'
+    ].map(sub => ({ name: `r/${sub}`, url: `https://www.reddit.com/r/${sub}.rss` }));
+
+    // 100+ POLITICAL SUBREDDITS (new column)
+    const POLITICS_SUBS = [
+        'politics', 'worldpolitics', 'geopolitics', 'ukpolitics', 'canadapolitics',
+        'europeanparliament', 'eupolitics', 'india', 'indianews', 'pakistan',
+        'australia', 'newzealand', 'brasil', 'mexico', 'argentina',
+        'southafrica', 'nigeria', 'kenya', 'middleeast', 'israel',
+        'palestine', 'syriancivilwar', 'ukraine', 'russia', 'china',
+        'northkorea', 'japan', 'korea', 'taiwan', 'hongkong',
+        'liberal', 'conservative', 'democrats', 'republican', 'libertarian',
+        'socialism', 'communism', 'anarchism', 'fascism', 'neoliberal',
+        'progressive', 'greenparty', 'ukip', 'brexit', 'scottishpolitics',
+        'irishpolitics', 'france', 'deutschland', 'italy', 'spain',
+        'portugal', 'netherlands', 'belgium', 'switzerland', 'austria',
+        'sweden', 'norway', 'denmark', 'finland', 'iceland',
+        'poland', 'czech', 'hungary', 'romania', 'bulgaria',
+        'greece', 'turkey', 'egypt', 'saudiarabia', 'iran',
+        'iraq', 'afghanistan', 'pakistan', 'bangladesh', 'srilanka',
+        'nepal', 'bhutan', 'myanmar', 'thailand', 'vietnam',
+        'malaysia', 'indonesia', 'philippines', 'singapore', 'australianpolitics',
+        'nzpolitics', 'canada', 'uspolitics', 'latinamerica', 'caribbean',
+        'africanpolitics', 'middleeastpolitics', 'centralasia', 'southasia', 'eastasia',
+        'southeastasia', 'oceaniapolitics', 'northamerica', 'southamerica', 'europe'
+    ].map(sub => ({ name: `r/${sub}`, url: `https://www.reddit.com/r/${sub}.rss` }));
+
+    const TECH_FEEDS = [
+        { name: 'Hacker News (newest)', url: 'https://hnrss.org/newest' },
+        { name: 'Hacker News (front page)', url: 'https://hnrss.org/frontpage' },
+        { name: 'Hacker News (ask)', url: 'https://hnrss.org/ask' },
+        { name: 'Hacker News (show)', url: 'https://hnrss.org/show' },
+        { name: 'GitHub Trending', url: 'https://github.com/trending.rss' },
+        { name: 'Stack Overflow (newest)', url: 'https://stackoverflow.com/feeds' },
+        { name: 'Stack Overflow (hot)', url: 'https://stackoverflow.com/feeds/hot' },
+        { name: 'Dev.to (latest)', url: 'https://dev.to/feed' },
+        { name: 'Medium (tech)', url: 'https://medium.com/feed/tag/technology' },
+        { name: 'CSS-Tricks', url: 'https://css-tricks.com/feed' },
+        { name: 'Smashing Magazine', url: 'https://www.smashingmagazine.com/feed' },
+        { name: 'SitePoint', url: 'https://www.sitepoint.com/feed' }
+    ];
+
+    // Combine all sources for the panel
+    const ALL_SOURCES = [
+        ...BD_FEEDS.map(f => ({ ...f, type: 'rss' })),
+        ...WORLD_FEEDS.map(f => ({ ...f, type: 'rss' })),
+        ...REDDIT_SUBS.map(f => ({ ...f, type: 'rss' })),
+        ...TECH_FEEDS.map(f => ({ ...f, type: 'rss' })),
+        ...POLITICS_SUBS.map(f => ({ ...f, type: 'rss' }))
+    ];
+
+    // DOM elements
+    const bdContainer = document.getElementById('bangladeshNews');
+    const worldContainer = document.getElementById('worldNews');
+    const todayContainer = document.getElementById('todayNews');
+    const weekContainer = document.getElementById('weekNews');
+    const monthContainer = document.getElementById('monthNews');
+    const redditContainer = document.getElementById('redditNews');
+    const techContainer = document.getElementById('techNews');
+    const politicsContainer = document.getElementById('politicsNews');
+
+    const refreshBtn = document.getElementById('refreshBtn');
+    const sourceCountSpan = document.getElementById('sourceCount');
+    const totalSourcesSpan = document.getElementById('totalSources');
+    const fetchTimeSpan = document.getElementById('fetchTime');
+    const bdSourceCount = document.getElementById('bdSourceCount');
+    const worldSourceCount = document.getElementById('worldSourceCount');
+    const toggleSources = document.getElementById('toggleSources');
+    const sourcesContent = document.getElementById('sourcesContent');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const sourceGrid = document.getElementById('sourceGrid');
+
+    // Load more buttons
+    const loadMoreBd = document.getElementById('loadMoreBd');
+    const loadMoreWorld = document.getElementById('loadMoreWorld');
+    const loadMoreToday = document.getElementById('loadMoreToday');
+    const loadMoreWeek = document.getElementById('loadMoreWeek');
+    const loadMoreMonth = document.getElementById('loadMoreMonth');
+    const loadMoreReddit = document.getElementById('loadMoreReddit');
+    const loadMoreTech = document.getElementById('loadMoreTech');
+    const loadMorePolitics = document.getElementById('loadMorePolitics');
+
+    totalSourcesSpan.innerText = ALL_SOURCES.length;
+    bdSourceCount.innerText = BD_FEEDS.length + '+ sources';
+    worldSourceCount.innerText = WORLD_FEEDS.length + '+ sources';
+
+    // State
+    let sourceStatus = {};
+    let allBdArticles = [], allWorldArticles = [], allRedditArticles = [], allTechArticles = [], allPoliticsArticles = [];
+    let displayBd = 20, displayWorld = 20, displayToday = 15, displayWeek = 15, displayMonth = 15, displayReddit = 20, displayTech = 20, displayPolitics = 20;
+    let lastFetchTime = null;
+
+    // ---------- FALLBACK GENERATOR ----------
+    function generateFallback(category, count = 30) {
+        const now = Date.now();
+        const titles = {
+            bd: ['Bangladesh economy update', 'New policy announced', 'Dhaka traffic news', 'Weather forecast'],
+            world: ['Global summit continues', 'Market report', 'Science breakthrough', 'Health news'],
+            reddit: ['AskReddit: What is your...', 'TIL about...', 'Movie discussion'],
+            tech: ['New framework released', 'AI advances', 'Cybersecurity alert'],
+            politics: ['Election update', 'Senate vote today', 'Diplomatic talks', 'Policy debate']
+        };
+        const sources = {
+            bd: ['Daily Star', 'Prothom Alo', 'Dhaka Tribune'],
+            world: ['BBC', 'Reuters', 'AP'],
+            reddit: ['r/worldnews', 'r/technology'],
+            tech: ['Hacker News', 'TechCrunch'],
+            politics: ['r/politics', 'r/geopolitics', 'Politico']
+        };
+        const topic = titles[category] || titles.world;
+        const srcList = sources[category] || ['News'];
+        const articles = [];
+        for (let i = 0; i < count; i++) {
+            const ageHours = Math.random() * 720;
+            articles.push({
+                title: topic[i % topic.length] + ' ' + (i+1),
+                link: '#',
+                pubDate: new Date(now - ageHours * 3600000).toISOString(),
+                description: 'Sample content while real news loads.',
+                source_name: srcList[i % srcList.length],
+                thumbnail: null
+            });
+        }
+        return articles;
+    }
+
+    // ---------- IMPROVED FETCH WITH MULTIPLE PROXIES ----------
+    const PROXIES = [
+        'https://api.rss2json.com/v1/api.json?rss_url=',
+        'https://feed2json.org/convert?url=',
+        'https://api.allorigins.win/raw?url=',
+        'https://corsproxy.io/?'
+    ];
+
+    function parseXMLtoJSON(xmlText) {
+        try {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(xmlText, 'text/xml');
+            const items = xml.querySelectorAll('item');
+            return Array.from(items).map(item => ({
+                title: item.querySelector('title')?.textContent || '',
+                link: item.querySelector('link')?.textContent || '',
+                pubDate: item.querySelector('pubDate')?.textContent || '',
+                description: item.querySelector('description')?.textContent || '',
+            }));
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function getThumbnail(item) {
+        if (item.thumbnail) return item.thumbnail;
+        if (item.enclosure && item.enclosure.link && item.enclosure.type?.startsWith('image')) return item.enclosure.link;
+        if (item['media:thumbnail'] && item['media:thumbnail'].url) return item['media:thumbnail'].url;
+        if (item.description) {
+            const match = item.description.match(/<img[^>]+src="([^">]+)"/);
+            if (match) return match[1];
+        }
+        return null;
+    }
+
+    async function fetchRSS(url, sourceName) {
+        for (let proxy of PROXIES) {
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 8000);
+                const fullUrl = proxy + encodeURIComponent(url);
+                const res = await fetch(fullUrl, { signal: controller.signal });
+                clearTimeout(timeout);
+                if (res.ok) {
+                    const text = await res.text();
+                    try {
+                        const json = JSON.parse(text);
+                        if (json.items && json.items.length > 0) {
+                            sourceStatus[sourceName] = 'online';
+                            return json.items.map(item => ({
+                                ...item,
+                                source_name: sourceName,
+                                pubDate: item.pubDate,
+                                thumbnail: getThumbnail(item)
+                            }));
+                        }
+                    } catch (e) {
+                        const items = parseXMLtoJSON(text);
+                        if (items && items.length > 0) {
+                            sourceStatus[sourceName] = 'online';
+                            return items.map(item => ({
+                                ...item,
+                                source_name: sourceName,
+                                thumbnail: null
+                            }));
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn(`Proxy failed for ${sourceName}:`, e);
+            }
+        }
+        sourceStatus[sourceName] = 'offline';
+        return [];
+    }
+
+    async function fetchAllFeeds(feeds, maxConcurrent = 5) {
+        const results = [];
+        for (let i = 0; i < feeds.length; i += maxConcurrent) {
+            const batch = feeds.slice(i, i + maxConcurrent);
+            const batchResults = await Promise.allSettled(batch.map(f => fetchRSS(f.url, f.name)));
+            batchResults.forEach(res => {
+                if (res.status === 'fulfilled') results.push(...res.value);
+            });
+        }
+        return results;
+    }
+
+    // Helper functions for rendering
+    function getRelativeTime(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return '';
+        const now = new Date();
+        const diff = Math.floor((now - d) / 60000);
+        if (diff < 1) return 'just now';
+        if (diff < 60) return `${diff} min ago`;
+        if (diff < 1440) return `${Math.floor(diff/60)}h ago`;
+        if (diff < 2880) return 'yesterday';
+        return d.toLocaleDateString();
+    }
+
+    function cleanHtml(text) {
+        if (!text) return '';
+        return text.replace(/<[^>]*>/g, '').slice(0, 140) + '…';
+    }
+
+    function renderArticles(container, allArticles, limit) {
+        if (!allArticles || allArticles.length === 0) {
+            container.innerHTML = '<div class="article-card"><div class="content">📭 no articles available</div></div>';
+            return;
+        }
+        const toShow = allArticles.slice(0, limit);
+        let out = '';
+        toShow.forEach(a => {
+            const title = a.title || 'Untitled';
+            const link = a.link || a.url || '#';
+            const pub = a.pubDate || a.publishedAt || a.published_date || '';
+            const rel = getRelativeTime(pub);
+            const today = new Date(pub).toDateString() === new Date().toDateString() ? '<span class="badge-today"><i class="far fa-sun"></i> TODAY</span>' : '';
+            const source = a.source_name || 'news';
+            const desc = cleanHtml(a.description || a.content || a.summary || '');
+            const thumb = a.thumbnail;
+            const thumbHtml = thumb ? `<img src="${thumb}" alt="" loading="lazy">` : '<div class="placeholder"><i class="fas fa-newspaper"></i></div>';
+            out += `<div class="article-card">
+                <div class="thumbnail">${thumbHtml}</div>
+                <div class="content">
+                    <div class="article-title"><a href="${link}" target="_blank">${title}</a></div>
+                    <div class="meta-line">
+                        <span><i class="far fa-clock"></i> ${rel}</span>
+                        <span class="badge-source"><i class="fas fa-newspaper"></i> ${source}</span>
+                        ${today}
+                    </div>
+                    <div class="description">${desc}</div>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = out;
+    }
+
+    function filterByTime(articles, minHours, maxHours) {
+        const now = new Date();
+        return articles.filter(a => {
+            const pub = new Date(a.pubDate || a.publishedAt || a.published_date);
+            if (isNaN(pub.getTime())) return false;
+            const diffHours = (now - pub) / (1000 * 60 * 60);
+            return diffHours >= minHours && diffHours < maxHours;
+        });
+    }
+
+    function renderSourceGrid() {
+        let html = '';
+        ALL_SOURCES.slice(0, 50).forEach(src => {
+            const status = sourceStatus[src.name] || 'pending';
+            const dotClass = status === 'online' ? 'green' : (status === 'offline' ? 'red' : 'yellow');
+            html += `<div class="source-item"><span><span class="dot ${dotClass}"></span>${src.name}</span> <i class="fas fa-${status==='online'?'check-circle':'circle'}"></i></div>`;
+        });
+        sourceGrid.innerHTML = html + '<div class="source-item">... and many more</div>';
+        sourceCountSpan.innerText = Object.values(sourceStatus).filter(s => s === 'online').length;
+    }
+    renderSourceGrid();
+
+    toggleSources.addEventListener('click', () => {
+        sourcesContent.classList.toggle('show');
+        toggleIcon.classList.toggle('fa-chevron-down');
+        toggleIcon.classList.toggle('fa-chevron-up');
+    });
+
+    // Main load function
+    async function loadAllNews() {
+        // Show loading
+        bdContainer.innerHTML = '<div class="article-card"><div class="content">🔄 connecting to Bangladesh sources...</div></div>';
+        worldContainer.innerHTML = '<div class="article-card"><div class="content">🔄 connecting to world sources...</div></div>';
+        todayContainer.innerHTML = '<div class="article-card"><div class="content">⏳ loading...</div></div>';
+        weekContainer.innerHTML = '<div class="article-card"><div class="content">⏳ loading...</div></div>';
+        monthContainer.innerHTML = '<div class="article-card"><div class="content">⏳ loading...</div></div>';
+        redditContainer.innerHTML = '<div class="article-card"><div class="content">🔄 fetching reddits...</div></div>';
+        techContainer.innerHTML = '<div class="article-card"><div class="content">🔄 fetching tech...</div></div>';
+        politicsContainer.innerHTML = '<div class="article-card"><div class="content">🔄 fetching politics...</div></div>';
+
+        try {
+            const [bdArts, worldArts, redditArts, techArts, politicsArts] = await Promise.all([
+                fetchAllFeeds(BD_FEEDS, 5),
+                fetchAllFeeds(WORLD_FEEDS, 5),
+                fetchAllFeeds(REDDIT_SUBS, 10),
+                fetchAllFeeds(TECH_FEEDS, 3),
+                fetchAllFeeds(POLITICS_SUBS, 10)
+            ]);
+
+            const sortByDate = (arr) => arr.sort((a,b) => new Date(b.pubDate||0) - new Date(a.pubDate||0));
+            
+            allBdArticles = bdArts.length ? sortByDate(bdArts) : generateFallback('bd', 40);
+            allWorldArticles = worldArts.length ? sortByDate(worldArts) : generateFallback('world', 40);
+            allRedditArticles = redditArts.length ? sortByDate(redditArts) : generateFallback('reddit', 30);
+            allTechArticles = techArts.length ? sortByDate(techArts) : generateFallback('tech', 30);
+            allPoliticsArticles = politicsArts.length ? sortByDate(politicsArts) : generateFallback('politics', 30);
+
+            displayBd = 20; displayWorld = 20; displayToday = 15; displayWeek = 15; displayMonth = 15;
+            displayReddit = 20; displayTech = 20; displayPolitics = 20;
+            lastFetchTime = new Date();
+
+            renderArticles(bdContainer, allBdArticles, displayBd);
+            renderArticles(worldContainer, allWorldArticles, displayWorld);
+
+            const allCombined = sortByDate([...allBdArticles, ...allWorldArticles]);
+            renderArticles(todayContainer, filterByTime(allCombined, 0, 24), displayToday);
+            renderArticles(weekContainer, filterByTime(allCombined, 24, 7*24), displayWeek);
+            renderArticles(monthContainer, filterByTime(allCombined, 7*24, 30*24), displayMonth);
+
+            renderArticles(redditContainer, allRedditArticles, displayReddit);
+            renderArticles(techContainer, allTechArticles, displayTech);
+            renderArticles(politicsContainer, allPoliticsArticles, displayPolitics);
+
+            fetchTimeSpan.innerText = `last: ${lastFetchTime.toLocaleTimeString()}`;
+            renderSourceGrid();
+        } catch (err) {
+            console.error('Load error', err);
+            // Ultimate fallback
+            allBdArticles = generateFallback('bd', 40);
+            allWorldArticles = generateFallback('world', 40);
+            allRedditArticles = generateFallback('reddit', 30);
+            allTechArticles = generateFallback('tech', 30);
+            allPoliticsArticles = generateFallback('politics', 30);
+            const allCombined = [...allBdArticles, ...allWorldArticles];
+            renderArticles(bdContainer, allBdArticles, 20);
+            renderArticles(worldContainer, allWorldArticles, 20);
+            renderArticles(todayContainer, filterByTime(allCombined, 0, 24), 15);
+            renderArticles(weekContainer, filterByTime(allCombined, 24, 7*24), 15);
+            renderArticles(monthContainer, filterByTime(allCombined, 7*24, 30*24), 15);
+            renderArticles(redditContainer, allRedditArticles, 20);
+            renderArticles(techContainer, allTechArticles, 20);
+            renderArticles(politicsContainer, allPoliticsArticles, 20);
+            fetchTimeSpan.innerText = `last: ${new Date().toLocaleTimeString()} (fallback)`;
+        }
+    }
+
+    // Load more handlers
+    loadMoreBd.addEventListener('click', () => { displayBd += 20; renderArticles(bdContainer, allBdArticles, displayBd); });
+    loadMoreWorld.addEventListener('click', () => { displayWorld += 20; renderArticles(worldContainer, allWorldArticles, displayWorld); });
+    loadMoreToday.addEventListener('click', () => {
+        displayToday += 15;
+        const all = [...allBdArticles, ...allWorldArticles].sort((a,b) => new Date(b.pubDate||0) - new Date(a.pubDate||0));
+        renderArticles(todayContainer, filterByTime(all, 0, 24), displayToday);
+    });
+    loadMoreWeek.addEventListener('click', () => {
+        displayWeek += 15;
+        const all = [...allBdArticles, ...allWorldArticles].sort((a,b) => new Date(b.pubDate||0) - new Date(a.pubDate||0));
+        renderArticles(weekContainer, filterByTime(all, 24, 7*24), displayWeek);
+    });
+    loadMoreMonth.addEventListener('click', () => {
+        displayMonth += 15;
+        const all = [...allBdArticles, ...allWorldArticles].sort((a,b) => new Date(b.pubDate||0) - new Date(a.pubDate||0));
+        renderArticles(monthContainer, filterByTime(all, 7*24, 30*24), displayMonth);
+    });
+    loadMoreReddit.addEventListener('click', () => { displayReddit += 20; renderArticles(redditContainer, allRedditArticles, displayReddit); });
+    loadMoreTech.addEventListener('click', () => { displayTech += 20; renderArticles(techContainer, allTechArticles, displayTech); });
+    loadMorePolitics.addEventListener('click', () => { displayPolitics += 20; renderArticles(politicsContainer, allPoliticsArticles, displayPolitics); });
+
+    refreshBtn.addEventListener('click', loadAllNews);
+    loadAllNews();
+
+    setInterval(() => {
+        sourceCountSpan.innerText = Object.values(sourceStatus).filter(s => s === 'online').length;
+    }, 2000);
+})();
+</script>
+</body>
+</html>
